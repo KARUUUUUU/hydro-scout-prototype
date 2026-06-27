@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Hydro-Scout — real-time fire hydrant mapping and monitoring for Diliman, Quezon City. HTML prototype."
+    />
+    <title>Hydro-Scout — Prototype</title>
+
+    <!-- Leaflet (map) -->
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+      crossorigin=""
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <!-- ───────── Splash ───────── -->
+    <div id="splash" class="splash">
+      <div class="splash__logo">🧯</div>
+      <div class="splash__title">Hydro-<span>Scout</span></div>
+      <div class="splash__dots">
+        <span></span><span></span><span></span>
+      </div>
+      <p class="splash__hint">Loading map…</p>
+    </div>
+
+    <!-- ───────── Map ───────── -->
+    <div id="map"></div>
+
+    <!-- ───────── Overlay ───────── -->
+    <div class="overlay">
+      <!-- Header -->
+      <header class="topbar">
+        <div class="topbar__bar">
+          <div class="topbar__cell topbar__cell--brand">
+            <span class="brand__logo" aria-hidden="true">🧯</span>
+            <span class="brand__name">Hydro-<span>Scout</span></span>
+          </div>
+
+          <div class="topbar__cell">
+            <span class="topbar__label">Sheet</span>
+            <button class="topbar__value link" id="aorBtn">AOR · Diliman, QC</button>
+          </div>
+
+          <div class="topbar__cell">
+            <span class="topbar__label">Data Feed</span>
+            <span class="topbar__value">
+              <span class="dot dot--live" id="feedDot"></span>
+              <span id="feedLabel">Live · Synced</span>
+            </span>
+          </div>
+
+          <div class="topbar__spacer"></div>
+
+          <div class="topbar__cell topbar__cell--user">
+            <div class="user__meta">
+              <span class="topbar__label">Head Inspector</span>
+              <span class="topbar__value">Richard Paredes</span>
+            </div>
+            <button class="user__avatar" id="accountBtn" title="Account center">RP</button>
+          </div>
+        </div>
+        <div class="topbar__accent"></div>
+      </header>
+
+      <!-- Search + status filters -->
+      <div class="controls-top">
+        <div class="search">
+          <svg viewBox="0 0 24 24" class="search__icon"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+          <input id="searchInput" type="search" placeholder="Search Location" autocomplete="off" />
+        </div>
+
+        <div class="filters" id="filters">
+          <button class="filter" data-status="operational">Operational</button>
+          <button class="filter" data-status="reduced">Low Pressure</button>
+          <button class="filter" data-status="out">Out of Service</button>
+        </div>
+      </div>
+
+      <!-- Left toolbar -->
+      <div class="toolbar toolbar--zoom">
+        <button class="tool" id="zoomIn" title="Zoom in">
+          <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <div class="tool__divider"></div>
+        <button class="tool" id="zoomOut" title="Zoom out">
+          <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+      </div>
+
+      <div class="toolbar toolbar--actions">
+        <button class="tool tool--rounded" id="layersBtn" title="Switch base map">
+          <svg viewBox="0 0 24 24"><polygon points="12 2 22 8 12 14 2 8 12 2"/><polyline points="2 16 12 22 22 16"/></svg>
+        </button>
+        <button class="tool tool--rounded" id="reportsBtn" title="Reports">
+          <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span class="tool__badge" id="reportsBadge">!</span>
+        </button>
+        <button class="tool tool--rounded" id="dashboardBtn" title="Operations dashboard">
+          <svg viewBox="0 0 24 24"><line x1="6" y1="20" x2="6" y2="12"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="18" y1="20" x2="18" y2="9"/></svg>
+        </button>
+        <button class="tool tool--pin" id="addBtn" title="Pin new hydrant">
+          <span class="tool__pin">📍</span>
+          <span class="tool__plus" id="addPlus">+</span>
+        </button>
+      </div>
+
+      <!-- Bottom-right cluster -->
+      <div class="cluster">
+        <div class="cluster__buttons">
+          <button class="tool tool--rounded" id="gpsBtn" title="Go to my location">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/></svg>
+          </button>
+          <button class="tool tool--rounded" id="themeBtn" title="Toggle dark mode">
+            <svg viewBox="0 0 24 24" id="themeIcon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
+        </div>
+
+        <div class="count-panel">
+          <div class="count-panel__head">
+            <span>Status</span>
+            <span class="count-panel__sub">Live Count</span>
+          </div>
+          <ul class="count-list" id="countList"></ul>
+        </div>
+      </div>
+
+      <!-- Add-hydrant hint -->
+      <div class="add-hint" id="addHint" hidden>
+        <span class="dot dot--live"></span> Add Hydrant mode — click anywhere on the map to drop a pin
+      </div>
+    </div>
+
+    <!-- ───────── Hydrant info panel ───────── -->
+    <aside class="panel panel--info" id="infoPanel" hidden>
+      <button class="panel__close" data-close="infoPanel">✕</button>
+      <div class="panel__photo" id="infoPhoto"></div>
+      <div class="panel__body">
+        <div class="panel__id" id="infoId">HYD-000</div>
+        <h2 class="panel__title" id="infoName">Hydrant</h2>
+        <p class="panel__sub" id="infoArea">Area</p>
+
+        <div class="badges" id="infoBadges"></div>
+
+        <dl class="kv" id="infoKv"></dl>
+
+        <div class="panel__actions">
+          <button class="btn btn--primary" id="routeBtn">Route here</button>
+          <button class="btn" id="detailsBtn">Full details</button>
+          <button class="btn" id="reportBtn">Report</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ───────── Reports panel ───────── -->
+    <aside class="panel panel--reports" id="reportsPanel" hidden>
+      <div class="panel__header">
+        <h2>Reports</h2>
+        <button class="panel__close" data-close="reportsPanel">✕</button>
+      </div>
+      <div class="reports-list" id="reportsList"></div>
+    </aside>
+
+    <!-- ───────── Operations dashboard ───────── -->
+    <div class="modal" id="dashboardModal" hidden>
+      <div class="modal__backdrop" data-close="dashboardModal"></div>
+      <div class="modal__card modal__card--wide">
+        <div class="modal__header">
+          <div>
+            <h2>Operations Dashboard</h2>
+            <p class="modal__sub">Area of Responsibility · Diliman, Quezon City</p>
+          </div>
+          <button class="panel__close" data-close="dashboardModal">✕</button>
+        </div>
+
+        <div class="stats" id="dashStats"></div>
+
+        <div class="dash-grid">
+          <div class="dash-card">
+            <h3>Status distribution</h3>
+            <div class="bars" id="dashBars"></div>
+          </div>
+          <div class="dash-card">
+            <h3>Recent activity</h3>
+            <ul class="activity" id="dashActivity"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ───────── Account modal ───────── -->
+    <div class="modal" id="accountModal" hidden>
+      <div class="modal__backdrop" data-close="accountModal"></div>
+      <div class="modal__card">
+        <div class="modal__header">
+          <h2>Account Center</h2>
+          <button class="panel__close" data-close="accountModal">✕</button>
+        </div>
+        <div class="account">
+          <div class="account__avatar">RP</div>
+          <div>
+            <div class="account__name">Richard Paredes</div>
+            <div class="account__role">Head Inspector</div>
+            <div class="account__email">richard.paredes@hydroscout.ph</div>
+          </div>
+        </div>
+        <div class="account__rows">
+          <div class="account__row"><span>Role</span><b>Head Inspector</b></div>
+          <div class="account__row"><span>AOR</span><b>Diliman, QC</b></div>
+          <div class="account__row"><span>Hydrants inspected</span><b>128</b></div>
+          <div class="account__row"><span>Member since</span><b>Jun 2026</b></div>
+        </div>
+        <button class="btn btn--danger" style="width:100%">Log out</button>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" hidden></div>
+
+    <script
+      src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+      integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+      crossorigin=""
+    ></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
